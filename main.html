@@ -1064,15 +1064,47 @@
             background: rgba(0,0,0,0.55);
         }
 
+        /* The form-wide input reset below sets appearance:none, which strips the
+           tick off a checkbox. The consent box therefore draws its own check. */
         .consent-field input {
-            width: auto;
-            margin-top: 4px;
+            flex: 0 0 auto;
+            width: 20px;
+            height: 20px;
+            margin: 3px 0 0;
+            padding: 0;
+            border: 1px solid var(--cyan-30);
+            background: rgba(0,0,0,0.8);
+            cursor: pointer;
             accent-color: var(--cyan);
+        }
+
+        .consent-field input:hover {
+            border-color: var(--cyan);
+            box-shadow: 0 0 15px var(--cyan-10);
+        }
+
+        .consent-field input:checked {
+            border-color: var(--cyan);
+            background-color: var(--cyan);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='11' viewBox='0 0 14 11'%3E%3Cpath d='M1 5.5l4 4 8-8' stroke='%23000' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 13px 10px;
         }
 
         .consent-field label {
             line-height: 1.45;
             letter-spacing: 0.12em;
+            cursor: pointer;
+        }
+
+        .consent-field input:checked + label {
+            color: var(--cyan);
+        }
+
+        .consent-field input:focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 2px;
         }
 
         /* Extras / Add-ons */
@@ -3297,6 +3329,7 @@
         const addons = [];
 
         form.querySelectorAll('input[type="checkbox"]:checked').forEach(field => {
+            if (field.name === 'contact_consent') return; // consent is not an add-on
             addons.push(field.value);
         });
 
