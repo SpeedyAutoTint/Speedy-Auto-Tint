@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Read the Speedy Auto Tint blog for window tinting advice, vehicle styling ideas, car audio information, and automotive tips.">
+    <meta name="theme-color" content="#000000">
+    <title>Blog | Speedy Auto Tint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <style>
+        :root {
+            --cyan: #01D5DA;
+            --cyan-60: rgba(1,213,218,.6);
+            --cyan-30: rgba(1,213,218,.3);
+            --cyan-10: rgba(1,213,218,.1);
+            --bg: #000;
+            --muted: rgba(1,213,218,.7);
+            --display: 'Orbitron', monospace;
+            --body: 'Rajdhani', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { min-height: 100%; background: var(--bg); }
+        body {
+            min-height: 100vh; color: var(--cyan); background: #000;
+            font: 17px/1.65 var(--body); overflow-x: hidden;
+            background-image: linear-gradient(rgba(1,213,218,.045) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(1,213,218,.045) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+        body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 5;
+            background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.72) 100%); }
+        .site-header { position: relative; z-index: 10; border-bottom: 1px solid var(--cyan-30);
+            background: rgba(0,0,0,.94); box-shadow: 0 0 18px rgba(1,213,218,.08); }
+        .nav { width: min(1180px, 92%); min-height: 86px; margin: auto; display: flex;
+            align-items: center; justify-content: space-between; gap: 24px; }
+        .brand { display: flex; align-items: center; gap: 13px; color: var(--cyan); text-decoration: none; }
+        .brand img { width: 54px; height: 54px; object-fit: contain; }
+        .brand-name { font: 700 .95rem var(--display); letter-spacing: .08em; text-transform: uppercase; }
+        .brand-sub { display: block; color: var(--muted); font: 500 .62rem var(--display); letter-spacing: .16em; margin-top: 4px; }
+        .back-link { color: var(--muted); text-decoration: none; font: 600 .7rem var(--display);
+            letter-spacing: .14em; text-transform: uppercase; border: 1px solid var(--cyan-30); padding: 10px 15px; }
+        .back-link:hover { color: #000; background: var(--cyan); box-shadow: 0 0 16px var(--cyan-60); }
+        main { width: min(1180px, 92%); margin: 0 auto; padding: clamp(38px, 7vw, 82px) 0 70px; position: relative; z-index: 1; }
+        .eyebrow { font: 600 .68rem var(--display); letter-spacing: .28em; text-transform: uppercase; color: var(--muted); }
+        h1 { margin: 12px 0 10px; font: 700 clamp(2rem, 5vw, 3.6rem)/1.15 var(--display);
+            letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 0 18px var(--cyan-30); }
+        .intro { max-width: 680px; color: rgba(220,255,255,.76); font-size: 1.12rem; margin-bottom: 34px; }
+        .blog-frame { min-height: 65vh; padding: clamp(16px, 3vw, 30px); border: 1px solid var(--cyan-60);
+            background: rgba(0,0,0,.86); box-shadow: 0 0 24px rgba(1,213,218,.10), inset 0 0 24px rgba(1,213,218,.035); }
+        #soro-blog { min-height: 58vh; color: var(--muted); }
+        .footer { position: relative; z-index: 1; border-top: 1px solid var(--cyan-30); padding: 22px 4%;
+            text-align: center; color: var(--muted); font-size: .9rem; }
+        .footer a { color: var(--cyan); text-decoration: none; }
+        @media (max-width: 600px) {
+            .nav { min-height: 72px; }
+            .brand img { width: 43px; height: 43px; }
+            .brand-name { font-size: .76rem; }
+            .brand-sub { font-size: .52rem; }
+            .back-link { padding: 8px 10px; font-size: .58rem; }
+        }
+    </style>
+    <script src="https://app.trysoro.com/api/embed/d044a734-0884-4875-9829-12355ab5c1d7" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav" aria-label="Blog navigation">
+            <a class="brand" href="main.html" aria-label="Speedy Auto Tint home">
+                <img src="images/Main.png" alt="">
+                <span class="brand-name">Speedy Auto Tint<span class="brand-sub">Professional Customization</span></span>
+            </a>
+            <a class="back-link" href="main.html">← Back to Home</a>
+        </nav>
+    </header>
+    <main>
+        <p class="eyebrow">Speedy Auto Tint // Articles &amp; Updates</p>
+        <h1>Our Blog</h1>
+        <p class="intro">Window tinting knowledge, automotive ideas, product information, and updates from Speedy Auto Tint.</p>
+        <section class="blog-frame" aria-label="Speedy Auto Tint blog articles">
+            <div id="soro-blog"></div>
+        </section>
+    </main>
+    <footer class="footer">© <span id="year"></span> Speedy Auto Tint · <a href="main.html">Home</a></footer>
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
