@@ -8,10 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="favicon.png" sizes="64x64">
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="shortcut icon" href="favicon.ico">
-    <link rel="apple-touch-icon" href="favicon.png">
+    <link rel="icon" type="image/png" href="images/favicon.png" sizes="64x64">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="apple-touch-icon" href="images/favicon.png">
     <style>
         /* ══════════════════════════════════════════
            DESIGN TOKENS
@@ -2241,6 +2241,7 @@
                 <li><a href="#tint-guide">Tint Guide</a></li>
                 <li><a href="#about">About</a></li>
                 <li><a href="#portfolio">Work</a></li>
+                <li><a href="blog.html">Blog</a></li>
                 <li><a href="#contact">Contact</a></li>
                 <li><a href="#quote" class="nav-cta">Get a Quote</a></li>
             </ul>
@@ -2256,7 +2257,8 @@
                     <li><a href="#tint-guide">Tint Guide</a></li>
                     <li><a href="#about">About</a></li>
                     <li><a href="#portfolio">Work</a></li>
-                    <li><a href="#contact">Contact</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                <li><a href="#contact">Contact</a></li>
                     <li><a href="#quote">Get a Quote</a></li>
                 </ul>
             </div>
@@ -2809,15 +2811,10 @@
         <div class="container form-container">
             <div class="section-header">
                 <span class="section-label">Quote Intake</span>
-                <h2 class="section-title">Quote Form Upgrade In Progress</h2>
+                <h2 class="section-title">Request Your Quote</h2>
                 <p style="margin-top:0.75rem; color:var(--text-muted); font-size:0.95rem;">
-                    We're rebuilding this form so quote requests route into a secure dashboard instead of browser-only storage.
-                    For now, please text or call us directly for quotes.
+                    Tell us about the vehicle and the work you have in mind. Every request comes straight to the shop, and we reply by text, call or email within one business day.
                 </p>
-                <div class="quote-paused-banner">
-                    <strong>Submissions Paused</strong>
-                    This preview shows the information we plan to collect, but it will not send or store customer details until the new intake system is connected.
-                </div>
             </div>
 
             <div class="form-card">
@@ -3057,6 +3054,13 @@
                                       rows="3"></textarea>
                         </div>
 
+                        <!-- Bot trap: off-screen for real visitors and skipped by screen readers -->
+                        <div class="field" aria-hidden="true"
+                             style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;">
+                            <label for="website">Website</label>
+                            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+
                         <!-- Consent -->
                         <div class="field full consent-field">
                             <input type="checkbox" id="contact_consent" name="contact_consent" value="yes">
@@ -3148,12 +3152,14 @@
                     <div class="form-submit-row">
                         <span class="form-privacy-note">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7v7c0 5 4 9 9 10 5-1 9-5 9-10V7L12 2z"/></svg>
-                            Preview only - no online submission yet
+                            Sent securely. Your details are used only to respond to this request.
                         </span>
-                        <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
-                            Submission Paused
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            Send Request
                         </button>
                     </div>
+                    <p id="formStatus" role="status" aria-live="polite" hidden
+                       style="margin-top:14px; font-size:0.9rem; color:var(--red);"></p>
                 </form>
             </div>
         </div>
@@ -3180,7 +3186,7 @@
                         <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                     </div>
                     <h3>Email</h3>
-                    <div class="contact-value"><a href="Auto-Tint-President@outlook.com"><span class="__cf_email__" data-cfemail="Auto-Tint-President@outlook.com">Speedy_Auto_Tint@outlook.com</span></a></div>
+                    <div class="contact-value"><a href="mailto:Speedy_Auto_Tint@outlook.com">Speedy_Auto_Tint@outlook.com</a></div>
                     <div class="contact-sub">Replies within 1 business day</div>
                 </div>
                 <div class="contact-card">
@@ -3258,9 +3264,23 @@
     /* ── Form validation & submit ── */
     const form      = document.getElementById('quote-form');
     const submitBtn = document.getElementById('submitBtn');
-    const QUOTE_FORM_ACTIVE = false;
-    // Legacy preview storage. Keep disabled until real server-side intake is connected.
+    const formStatus = document.getElementById('formStatus');
+    // Submissions POST to functions/api/quote.js (deployed as the Cloudflare Pages
+    // project "speedy-auto-tint"), which emails the shop through Resend.
+    // Absolute URL because the public site is served by GitHub Pages; it works the
+    // same from the pages.dev copy.
+    const QUOTE_ENDPOINT = 'https://speedy-auto-tint.pages.dev/api/quote';
+    const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+
+    // Local copy of successful submissions, so the dashboard still shows web leads
+    // on this device. The email is the source of truth.
     const QUOTE_STORAGE_KEY = 'quoteRequests';
+
+    function setFormStatus(message) {
+        if (!formStatus) return;
+        formStatus.textContent = message || '';
+        formStatus.hidden = !message;
+    }
 
     function getStoredQuoteRequests() {
         try {
@@ -3313,13 +3333,8 @@
         }
     }
 
-    form.addEventListener('submit', e => {
-        if (!QUOTE_FORM_ACTIVE) {
-            e.preventDefault();
-            submitBtn.textContent = 'Submission Paused';
-            submitBtn.disabled = true;
-            return;
-        }
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
 
         // Basic front-end validation
         const required = form.querySelectorAll('[required]');
@@ -3333,15 +3348,50 @@
             }
         });
         if (!valid) {
-            e.preventDefault();
+            setFormStatus('Please fill in the highlighted fields.');
             form.querySelector('[required]').focus();
             return;
         }
-        // Disable button to prevent double submit
-        saveLocalQuoteRequest();
 
+        const consent = document.getElementById('contact_consent');
+        if (consent && !consent.checked) {
+            setFormStatus('Please agree to be contacted about this quote request.');
+            consent.focus();
+            return;
+        }
+
+        setFormStatus('');
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending…';
+
+        const payload = new FormData(form);
+        const photo = (vehiclePhotoCamera && vehiclePhotoCamera.files && vehiclePhotoCamera.files[0]) ||
+                      (vehiclePhotoFile && vehiclePhotoFile.files && vehiclePhotoFile.files[0]) ||
+                      null;
+        if (photo && photo.size > MAX_PHOTO_BYTES) {
+            payload.delete('vehicle_photo_camera');
+            payload.delete('vehicle_photo_file');
+            payload.append('photo_note', 'Customer selected a photo that was too large to send — ask them to text it.');
+        }
+
+        try {
+            const response = await fetch(QUOTE_ENDPOINT, {
+                method: 'POST',
+                body: payload,
+                headers: { 'Accept': 'application/json' }
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.ok) {
+                throw new Error(result.error || 'Quote request was not accepted');
+            }
+            saveLocalQuoteRequest();
+            window.location.href = 'thank-you.html';
+        } catch (err) {
+            console.error('Quote submission failed:', err);
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Send Request';
+            setFormStatus('Sorry — we could not send that request. Please call or text (256) 497-5218, or try again.');
+        }
     });
 
     /* ── Clean validation highlight on input ── */
